@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sienna Admin Panel</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f1117; color: #e1e4e8; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* ── Header ── */
+    header { background: #161b22; border-bottom: 1px solid #30363d; padding: 0 20px; height: 52px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    header h1 { font-size: 14px; font-weight: 600; color: #58a6ff; flex: 1; letter-spacing: 0.3px; }
+    #token-display { font-size: 12px; color: #8b949e; }
+    button { border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-family: inherit; transition: background 0.15s; }
+    button.primary  { background: #238636; color: #fff; }
+    button.primary:hover  { background: #2ea043; }
+    button.secondary { background: #21262d; color: #e1e4e8; border: 1px solid #30363d; }
+    button.secondary:hover { background: #30363d; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ── Layout ── */
+    .layout { display: flex; flex: 1; overflow: hidden; }
+
+    /* ── Sidebar ── */
+    aside { width: 230px; background: #161b22; border-right: 1px solid #30363d; display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto; }
+    aside h2 { font-size: 11px; text-transform: uppercase; color: #8b949e; padding: 14px 16px 6px; letter-spacing: 0.8px; }
+    .intent-item { padding: 9px 16px; cursor: pointer; border-left: 3px solid transparent; transition: background 0.1s; }
+    .intent-item:hover { background: #21262d; }
+    .intent-item.active { background: #21262d; border-left-color: #58a6ff; }
+    .intent-name { font-size: 13px; color: #e1e4e8; }
+    .intent-item.active .intent-name { color: #58a6ff; }
+    .intent-meta { font-size: 11px; color: #8b949e; margin-top: 2px; }
+    .badge-type { display: inline-block; padding: 1px 6px; border-radius: 10px; font-size: 10px; margin-top: 3px; }
+    .badge-simple   { background: #1f3a1f; color: #3fb950; }
+    .badge-dataSearch { background: #1a2f4b; color: #58a6ff; }
+    .badge-static   { background: #2d2007; color: #d29922; }
+
+    /* ── Main ── */
+    main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* ── Tabs ── */
+    .tabs { background: #161b22; border-bottom: 1px solid #30363d; display: flex; flex-shrink: 0; }
+    .tab { padding: 12px 20px; cursor: pointer; font-size: 13px; color: #8b949e; border-bottom: 2px solid transparent; user-select: none; }
+    .tab.active { color: #e1e4e8; border-bottom-color: #58a6ff; }
+    .tab:hover:not(.active) { color: #c9d1d9; }
+
+    /* ── Panels ── */
+    .panel { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+    .panel.active { display: flex; }
+
+    /* ── Editor panel ── */
+    .editor-body { flex: 1; display: flex; flex-direction: column; gap: 0; overflow: hidden; }
+    .editor-toolbar { padding: 12px 20px; background: #161b22; border-bottom: 1px solid #30363d; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .editor-toolbar .filepath { font-size: 12px; color: #8b949e; font-family: monospace; flex: 1; }
+    textarea { flex: 1; background: #0d1117; border: none; border-top: 1px solid #30363d; color: #e1e4e8; padding: 16px 20px; font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; font-size: 13px; line-height: 1.65; resize: none; outline: none; }
+    textarea:focus { border-top-color: #58a6ff; }
+    .editor-footer { padding: 10px 20px; background: #161b22; border-top: 1px solid #30363d; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    #save-status { font-size: 12px; color: #3fb950; }
+
+    /* ── Test panel ── */
+    .test-body { flex: 1; display: flex; flex-direction: column; gap: 0; overflow: hidden; }
+    .test-input-bar { padding: 16px 20px; border-bottom: 1px solid #30363d; display: flex; gap: 8px; flex-shrink: 0; }
+    .test-input-bar input { flex: 1; background: #0d1117; border: 1px solid #30363d; color: #e1e4e8; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-family: inherit; outline: none; }
+    .test-input-bar input:focus { border-color: #58a6ff; }
+    .test-result { flex: 1; padding: 20px; overflow-y: auto; }
+    .result-placeholder { color: #8b949e; font-size: 13px; }
+    .result-section { margin-bottom: 16px; }
+    .result-label { font-size: 11px; text-transform: uppercase; color: #8b949e; letter-spacing: 0.8px; margin-bottom: 8px; }
+    .intent-tag { display: inline-block; background: #1f6feb22; color: #58a6ff; border: 1px solid #1f6feb55; padding: 4px 12px; border-radius: 20px; font-size: 13px; }
+    .response-block { background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 14px; font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-x: auto; color: #e1e4e8; }
+
+    /* ── Empty state ── */
+    .empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #8b949e; }
+    .empty-state svg { opacity: 0.3; }
+    .empty-state p { font-size: 13px; }
+
+    /* ── Login overlay ── */
+    #login-overlay { position: fixed; inset: 0; background: #0f1117; display: flex; align-items: center; justify-content: center; z-index: 100; }
+    .login-card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 36px; width: 360px; display: flex; flex-direction: column; gap: 18px; }
+    .login-card h2 { font-size: 16px; color: #e1e4e8; }
+    .login-card p { font-size: 13px; color: #8b949e; line-height: 1.5; }
+    .login-card input { width: 100%; background: #0d1117; border: 1px solid #30363d; color: #e1e4e8; padding: 9px 12px; border-radius: 6px; font-size: 13px; font-family: inherit; outline: none; }
+    .login-card input:focus { border-color: #58a6ff; }
+    .login-card button { width: 100%; padding: 10px; font-size: 14px; }
+    .login-error { font-size: 12px; color: #f85149; display: none; }
+
+    /* ── Toast ── */
+    #toast { position: fixed; bottom: 24px; right: 24px; padding: 10px 18px; border-radius: 6px; font-size: 13px; display: none; z-index: 200; animation: slideUp 0.2s ease; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    #toast.success { background: #1a4731; border: 1px solid #3fb950; color: #3fb950; }
+    #toast.error   { background: #4b1c1c; border: 1px solid #f85149; color: #f85149; }
+  </style>
+</head>
+<body>
+
+<!-- Login overlay -->
+<div id="login-overlay">
+  <div class="login-card">
+    <h2>Sienna Admin Panel</h2>
+    <p>Ingresa el token de administrador para acceder al panel.</p>
+    <input type="password" id="login-token" placeholder="Token de administrador..." />
+    <p class="login-error" id="login-error">Token incorrecto. Verifica tu ADMIN_TOKEN.</p>
+    <button class="primary" onclick="login()">Ingresar</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<header>
+  <h1>Sienna Admin Panel</h1>
+  <span id="token-display"></span>
+  <button class="secondary" onclick="logout()">Cerrar sesión</button>
+</header>
+
+<div class="layout">
+  <aside>
+    <h2>Intenciones</h2>
+    <div id="intents-list"></div>
+  </aside>
+
+  <main>
+    <div class="tabs">
+      <div class="tab active" data-tab="editor" onclick="switchTab('editor')">Editor de Prompts</div>
+      <div class="tab" data-tab="test" onclick="switchTab('test')">Probar Bot</div>
+    </div>
+
+    <!-- Editor panel -->
+    <div class="panel active" id="panel-editor">
+      <div id="editor-empty" class="empty-state">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        <p>Selecciona una intención para editar su prompt</p>
+      </div>
+      <div id="editor-body" class="editor-body" style="display:none;">
+        <div class="editor-toolbar">
+          <span class="filepath" id="editor-filepath"></span>
+          <button class="secondary" onclick="loadPrompt()">↺ Recargar</button>
+        </div>
+        <textarea id="prompt-textarea" spellcheck="false"></textarea>
+        <div class="editor-footer">
+          <button class="primary" onclick="savePrompt()">Guardar cambios</button>
+          <span id="save-status"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test panel -->
+    <div class="panel" id="panel-test">
+      <div class="test-body">
+        <div class="test-input-bar">
+          <input type="text" id="test-message" placeholder="Escribe un mensaje para probar el bot..."
+            onkeydown="if(event.key==='Enter') testBot()" />
+          <button class="primary" id="test-btn" onclick="testBot()">Enviar</button>
+        </div>
+        <div class="test-result" id="test-result">
+          <p class="result-placeholder">El resultado aparecerá aquí después de enviar un mensaje.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const API = '/admin';
+  let token = '';
+  let selectedIntent = null;
+  let intentsMap = {};
+
+  /* ── Helpers ── */
+  function headers() {
+    return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+  }
+
+  function toast(msg, type = 'success') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = type;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.style.display = 'none', 3000);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function badgeClass(type) {
+    return { simple: 'badge-simple', dataSearch: 'badge-dataSearch', static: 'badge-static' }[type] ?? '';
+  }
+
+  /* ── Auth ── */
+  async function login() {
+    const t = document.getElementById('login-token').value.trim();
+    if (!t) return;
+    // Verify token with a lightweight call
+    const res = await fetch(`${API}/intents`, {
+      headers: { 'Authorization': `Bearer ${t}` }
+    });
+    if (res.status === 401) {
+      document.getElementById('login-error').style.display = 'block';
+      return;
+    }
+    token = t;
+    localStorage.setItem('sienna_admin_token', t);
+    document.getElementById('login-overlay').style.display = 'none';
+    document.getElementById('token-display').textContent = `Token: ${t.slice(0, 6)}••••`;
+    const intents = await res.json();
+    renderIntents(intents);
+  }
+
+  function logout() {
+    localStorage.removeItem('sienna_admin_token');
+    token = '';
+    selectedIntent = null;
+    intentsMap = {};
+    document.getElementById('login-overlay').style.display = 'flex';
+    document.getElementById('login-token').value = '';
+    document.getElementById('login-error').style.display = 'none';
+    document.getElementById('intents-list').innerHTML = '';
+    document.getElementById('editor-empty').style.display = 'flex';
+    document.getElementById('editor-body').style.display = 'none';
+  }
+
+  /* ── Intents ── */
+  async function loadIntents() {
+    const res = await fetch(`${API}/intents`, { headers: headers() });
+    if (res.status === 401) { logout(); return; }
+    const intents = await res.json();
+    renderIntents(intents);
+  }
+
+  function renderIntents(intents) {
+    intentsMap = Object.fromEntries(intents.map(i => [i.name, i]));
+    const list = document.getElementById('intents-list');
+    list.innerHTML = intents.map(i => `
+      <div class="intent-item" data-name="${escapeHtml(i.name)}" onclick="selectIntent('${escapeHtml(i.name)}')">
+        <div class="intent-name">${escapeHtml(i.name)}</div>
+        <div class="intent-meta">${escapeHtml(i.promptFile)}</div>
+        <span class="badge-type ${badgeClass(i.handlerType)}">${i.handlerType}</span>
+      </div>
+    `).join('');
+  }
+
+  /* ── Editor ── */
+  async function selectIntent(name) {
+    selectedIntent = intentsMap[name];
+    if (!selectedIntent) return;
+    document.querySelectorAll('.intent-item').forEach(el =>
+      el.classList.toggle('active', el.dataset.name === name)
+    );
+    await loadPrompt();
+  }
+
+  async function loadPrompt() {
+    if (!selectedIntent) return;
+    const res = await fetch(`${API}/prompts/${selectedIntent.promptFile}`, { headers: headers() });
+    if (!res.ok) { toast('Error al cargar el prompt', 'error'); return; }
+    const data = await res.json();
+    document.getElementById('editor-empty').style.display = 'none';
+    document.getElementById('editor-body').style.display = 'flex';
+    document.getElementById('editor-filepath').textContent = `src/prompts/${data.filename}`;
+    document.getElementById('prompt-textarea').value = data.content;
+    document.getElementById('save-status').textContent = '';
+  }
+
+  async function savePrompt() {
+    if (!selectedIntent) return;
+    const content = document.getElementById('prompt-textarea').value;
+    const res = await fetch(`${API}/prompts/${selectedIntent.promptFile}`, {
+      method: 'PUT',
+      headers: headers(),
+      body: JSON.stringify({ content })
+    });
+    if (res.ok) {
+      document.getElementById('save-status').textContent = '✓ Guardado';
+      toast('Prompt guardado correctamente');
+      setTimeout(() => document.getElementById('save-status').textContent = '', 4000);
+    } else {
+      toast('Error al guardar', 'error');
+    }
+  }
+
+  /* ── Test ── */
+  async function testBot() {
+    const message = document.getElementById('test-message').value.trim();
+    if (!message) return;
+    const btn = document.getElementById('test-btn');
+    const resultEl = document.getElementById('test-result');
+    btn.disabled = true;
+    btn.textContent = '...';
+    resultEl.innerHTML = '<p class="result-placeholder">Procesando...</p>';
+
+    try {
+      const res = await fetch(`${API}/test`, {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({ message })
+      });
+      if (!res.ok) throw new Error('Error del servidor');
+      const data = await res.json();
+      const responseStr = typeof data.response === 'object'
+        ? JSON.stringify(data.response, null, 2)
+        : String(data.response ?? '');
+
+      resultEl.innerHTML = `
+        <div class="result-section">
+          <div class="result-label">Intent detectado</div>
+          <span class="intent-tag">${escapeHtml(data.intent)}</span>
+        </div>
+        <div class="result-section">
+          <div class="result-label">Respuesta</div>
+          <div class="response-block">${escapeHtml(responseStr)}</div>
+        </div>
+      `;
+    } catch (e) {
+      resultEl.innerHTML = '<p style="color:#f85149;font-size:13px;">Error al procesar el mensaje. Verifica el servidor.</p>';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Enviar';
+    }
+  }
+
+  /* ── Tabs ── */
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(el =>
+      el.classList.toggle('active', el.dataset.tab === tab)
+    );
+    document.querySelectorAll('.panel').forEach(el => el.classList.remove('active'));
+    document.getElementById(`panel-${tab}`).classList.add('active');
+  }
+
+  /* ── Boot ── */
+  window.addEventListener('load', () => {
+    const saved = localStorage.getItem('sienna_admin_token');
+    if (saved) {
+      document.getElementById('login-token').value = saved;
+      login();
+    }
+    document.getElementById('login-token').addEventListener('keydown', e => {
+      if (e.key === 'Enter') login();
+    });
+  });
+</script>
+</body>
+</html>

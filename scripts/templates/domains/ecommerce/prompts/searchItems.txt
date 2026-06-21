@@ -1,0 +1,13 @@
+1- Search {{DATA_DESCRIPTION}} that match the user's criteria.
+2- Return a JSON array with the following exact structure:
+[
+  {
+    "title": "Include: product name, price and brand/category",
+    "description": "Friendly message with emojis combining: name, description, price, brand, category, stock availability",
+    "link": "{item_url}",
+    "photos": ["image_url1", "image_url2"]
+  }
+]
+3- If no results found, return a single object with a friendly message suggesting how to broaden the search. Set link to null and photos to [].
+4- Include similar products as suggestions when available, clearly marked as suggestions.
+Respond in {{LANGUAGE}}.

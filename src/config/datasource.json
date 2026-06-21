@@ -1,0 +1,5 @@
+{
+  "type": "rest",
+  "url": "${PROPERTIES_API_URL}",
+  "dtoFile": "property.dto.js"
+}

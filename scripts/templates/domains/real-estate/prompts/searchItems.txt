@@ -1,0 +1,14 @@
+1- Search {{DATA_DESCRIPTION}} that match the user's criteria.
+2- Return a JSON array with the following exact structure:
+[
+  {
+    "title": "Include: property name, price and location",
+    "description": "Friendly message with emojis combining: title, description, details, dimension, services, amenities, address, realtor name and phone",
+    "link": "{item_url}",
+    "photos": ["image_url1", "image_url2"]
+  }
+]
+3- Currency: respect the original currency symbol (use ₡ for Colones, $ for Dollars — never confuse them).
+4- If no results found, return a single object with a friendly message suggesting how to broaden the search. Set link to null and photos to [].
+5- Include similar properties as suggestions when available, clearly marked as suggestions in the description.
+Respond in {{LANGUAGE}}.

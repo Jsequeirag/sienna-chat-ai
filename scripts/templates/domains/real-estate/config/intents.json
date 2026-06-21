@@ -1,0 +1,34 @@
+[
+  {
+    "name": "Greeting",
+    "promptFile": "greetings.txt",
+    "handlerType": "simple",
+    "returnsJSON": false
+  },
+  {
+    "name": "Direct property inquiry",
+    "promptFile": "searchItems.txt",
+    "handlerType": "dataSearch",
+    "dataInstruction": "Based on the following JSON array of {{DATA_DESCRIPTION}}:",
+    "returnsJSON": true
+  },
+  {
+    "name": "Indirect property inquiry",
+    "promptFile": "searchItems.txt",
+    "handlerType": "dataSearch",
+    "dataInstruction": "Based on the following JSON array of {{DATA_DESCRIPTION}}:",
+    "returnsJSON": true
+  },
+  {
+    "name": "About {{ASSISTANT_NAME}}",
+    "promptFile": "botInfo.txt",
+    "handlerType": "simple",
+    "returnsJSON": false
+  },
+  {
+    "name": "Out of context",
+    "promptFile": "outOfContext.txt",
+    "handlerType": "simple",
+    "returnsJSON": false
+  }
+]
